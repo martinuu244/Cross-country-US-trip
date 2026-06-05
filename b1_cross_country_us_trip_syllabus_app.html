@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1 Cross Country US Trip - Interactive Syllabus & Progress Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Playfair Display (Header Serif) & Inter (Sans body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .font-serif-header {
+            font-family: 'Playfair Display', serif;
+        }
+        .animate-scaleIn {
+            animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+<!-- Top Brand Navigation -->
+<header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Logo Area -->
+        <div class="flex items-center gap-3">
+            <div class="p-2.5 bg-indigo-600 rounded-xl shadow-inner flex items-center justify-center">
+                <i data-lucide="compass" class="h-7 w-7 text-white animate-spin-slow"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold font-serif-header tracking-wide flex flex-wrap items-center gap-2">
+                    Cross Country US Trip <span class="text-xs bg-amber-500 text-slate-950 font-bold px-2 py-0.5 rounded-full uppercase tracking-widest font-sans">B1 English</span>
+                </h1>
+                <p class="text-xs text-slate-300 font-medium">An Interactive Voyage, Daily Class Journal & Portfolio Tracker</p>
+            </div>
+        </div>
+
+        <!-- Sync Updates, Role Toggle & Clear Data -->
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- Sync Course Updates Button -->
+            <button onclick="openSyncModal()" class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition shadow-md">
+                <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+                Sync Class Code
+            </button>
+            
+            <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center gap-1">
+                <button id="btnRoleStudent" onclick="setRole('student')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 bg-indigo-600 text-white shadow-sm">
+                    <i data-lucide="user" class="h-3.5 w-3.5"></i>
+                    Student Mode
+                </button>
+                <button id="btnRoleTeacher" onclick="setRole('teacher')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 text-slate-400 hover:text-white">
+                    <i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>
+                    Teacher Console
+                </button>
+            </div>
+            
+            <button onclick="resetAllData()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800/50 transition" title="Reset All Data">
+                <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Sync Class Code Modal -->
+<div id="syncModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-scaleIn">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif-header text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="unplug" class="text-emerald-500 h-5 w-5"></i>
+                Sync Course Updates
+            </h3>
+            <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+        </div>
+        <p class="text-xs text-slate-600 mb-4">
+            Did your teacher share an <strong>Update Code</strong> or a new link for extra activities? Paste it below to unlock newly incorporated course materials instantly!
+        </p>
+        <textarea id="syncCodeInput" rows="5" placeholder="Paste your Teacher's Update Code here..." class="w-full text-xs font-mono p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-slate-50 mb-4"></textarea>
+        <div class="flex justify-end gap-2">
+            <button onclick="closeSyncModal()" class="px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-700">Cancel</button>
+            <button onclick="applySyncCode()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg transition shadow-md">Apply Code</button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Workspace Layout -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+    
+    <!-- Student Header Dashboard -->
+    <div id="studentWelcomeDashboard" class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm mb-8 flex flex-col lg:flex-row items-stretch justify-between gap-6">
+        <div class="space-y-2 flex-grow">
+            <div class="flex items-center gap-2 text-indigo-600 font-bold text-xs uppercase tracking-widest">
+                <i data-lucide="plane-takeoff" class="h-4 w-4"></i>
+                Current Active Voyage status
+            </div>
+            <h2 class="text-2xl font-bold font-serif-header text-slate-900">Welcome on board! Ready for your English B1 Cross Country Voyage?</h2>
+            <p class="text-sm text-slate-600 max-w-2xl">
+                Track your course itinerary through 9 American states, complete weekly classroom assignments, double-check your homework from the <strong>Class Journal</strong>, unlock stamps, and submit your writing and speaking tasks for grading.
+            </p>
+            
+            <!-- Global Progress Bar -->
+            <div class="pt-2">
+                <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                    <span>Overall Road Trip Completion</span>
+                    <span id="progressBarLabel">0% Completed (0/9 Stops)</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="progressBarFill" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passport Stamps Box -->
+        <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-between min-w-[260px] relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-6 text-slate-200/50 pointer-events-none">
+                <i data-lucide="shield-check" class="h-28 w-28"></i>
+            </div>
+            <div>
+                <span class="text-xs font-bold text-indigo-600 uppercase tracking-widest flex items-center gap-1 mb-2">
+                    <i data-lucide="scroll" class="h-3.5 w-3.5"></i>
+                    Your passport stamps
+                </span>
+                <div id="passportStampsContainer" class="flex flex-wrap gap-2 max-w-[240px]">
+                    <!-- Stamps generated dynamically -->
+                </div>
+            </div>
+            <div class="pt-3 text-[11px] text-slate-500 italic flex items-center gap-1 border-t border-slate-200 mt-2">
+                <i data-lucide="info" class="h-3.5 w-3.5 text-indigo-500"></i>
+                Complete a state's challenge to earn a stamp!
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Grid (Itinerary Map on Left, Class Workspace & Journal on Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left: Map Navigation (4 Cols) -->
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+                <h3 class="font-serif-header text-lg font-bold mb-1 flex items-center gap-2">
+                    <i data-lucide="map" class="text-amber-400 h-5 w-5"></i>
+                    US Cross Country Route
+                </h3>
+                <p class="text-[11px] text-slate-400 mb-4">Click any stop to inspect its Daily Class Journal, Syllabus, Homework, and Challenges.</p>
+                
+                <!-- Timeline Stops Route -->
+                <div class="relative pl-6 space-y-5 border-l-2 border-indigo-900/60 ml-2 pt-2">
+                    <!-- Term 1 -->
+                    <div class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase -ml-5 bg-slate-900 pr-2 pb-1 inline-block">Term 1: New England & South</div>
+                    
+                    <!-- Stop 1: Massachusetts -->
+                    <div id="navStop-0" onclick="selectStop(0)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">1</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Massachusetts</h4>
+                                <p class="text-[10px] text-slate-400">Unit 1: Always Practice Safe Hex</p>
+                            </div>
+                            <span id="stampIndicator-0" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Stop 2: New York -->
+                    <div id="navStop-1" onclick="selectStop(1)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">2</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">New York</h4>
+                                <p class="text-[10px] text-slate-400">Unit 2: The Five Boroughs</p>
+                            </div>
+                            <span id="stampIndicator-1" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Stop 3: Texas -->
+                    <div id="navStop-2" onclick="selectStop(2)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">3</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Texas</h4>
+                                <p class="text-[10px] text-slate-400">Summit 1: My Very First Rodeo</p>
+                            </div>
+                            <span id="stampIndicator-2" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Term 2 -->
+                    <div class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase -ml-5 bg-slate-900 pr-2 pb-1 pt-2 inline-block">Term 2: Rockies, Louisiana & Deep South</div>
+
+                    <!-- Stop 4: Utah -->
+                    <div id="navStop-3" onclick="selectStop(3)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">4</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Utah</h4>
+                                <p class="text-[10px] text-slate-400">Unit 3: Behind the Zion Curtain</p>
+                            </div>
+                            <span id="stampIndicator-3" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Stop 5: Louisiana -->
+                    <div id="navStop-4" onclick="selectStop(4)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">5</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Louisiana</h4>
+                                <p class="text-[10px] text-slate-400">Unit 4: How's Ya Mama An' Them?</p>
+                            </div>
+                            <span id="stampIndicator-4" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Stop 6: Georgia -->
+                    <div id="navStop-5" onclick="selectStop(5)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">6</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Georgia</h4>
+                                <p class="text-[10px] text-slate-400">Summit 2: The Peach State</p>
+                            </div>
+                            <span id="stampIndicator-5" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Term 3 -->
+                    <div class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase -ml-5 bg-slate-900 pr-2 pb-1 pt-2 inline-block">Term 3: West Coast & Capital</div>
+
+                    <!-- Stop 7: Nevada -->
+                    <div id="navStop-6" onclick="selectStop(6)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">7</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Nevada</h4>
+                                <p class="text-[10px] text-slate-400">Unit 5: Winner, Winner, Chicken Dinner!</p>
+                            </div>
+                            <span id="stampIndicator-6" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Stop 8: California -->
+                    <div id="navStop-7" onclick="selectStop(7)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">8</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">California</h4>
+                                <p class="text-[10px] text-slate-400">Unit 6: California Dreamin'</p>
+                            </div>
+                            <span id="stampIndicator-7" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Stop 9: Washington D.C. -->
+                    <div id="navStop-8" onclick="selectStop(8)" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">9</div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">Washington, D.C.</h4>
+                                <p class="text-[10px] text-slate-400">Summit 3: Inside the Beltway</p>
+                            </div>
+                            <span id="stampIndicator-8" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold">LOCKED</span>
+                        </div>
+                    </div>
+
+                    <!-- Exams Hub -->
+                    <div class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase -ml-5 bg-slate-900 pr-2 pb-1 pt-2 inline-block">Evaluation Milestones</div>
+                    <div id="navStop-exams" onclick="selectStop('exams')" class="relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800">
+                        <div class="absolute -left-[32px] top-4 w-4 h-4 rounded-full bg-indigo-600 border-4 border-slate-900 ring-2 ring-indigo-500 group-hover:scale-110 transition flex items-center justify-center text-[8px] font-bold text-white">
+                            <i data-lucide="award" class="h-2.5 w-2.5"></i>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-bold text-white group-hover:text-amber-300 transition">B1 Mock & Final Exams</h4>
+                                <p class="text-[10px] text-slate-400">Evaluation Schedule & Resources</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Navigation Shortcuts -->
+            <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+                <h4 class="font-bold text-xs uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="star" class="text-indigo-500 h-4 w-4"></i>
+                    B1 Key Quick Reference
+                </h4>
+                <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
+                    <a href="https://www.macmillanenglish.com" target="_blank" class="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl transition border border-slate-100 flex flex-col gap-1">
+                        <span class="text-[10px] text-slate-400 uppercase">Book Link</span>
+                        Destination B1
+                    </a>
+                    <div onclick="selectStop('exams')" class="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl transition border border-slate-100 flex flex-col gap-1 cursor-pointer">
+                        <span class="text-[10px] text-slate-400 uppercase">Assessment</span>
+                        B1 Rubrics
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Syllabus Details & Class Journal Workspace (8 Cols) -->
+        <div class="lg:col-span-8 space-y-6">
+            
+            <!-- Dynamic Dashboard stops content -->
+            <div id="mainSyllabusContainer" class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm min-h-[450px]">
+                <!-- Will be dynamically populated by JS template injection -->
+            </div>
+            
+            <!-- Interactive Classroom Task Area -->
+            <div id="interactiveChallengeBox" class="bg-gradient-to-br from-indigo-50 via-slate-50 to-indigo-50 rounded-2xl border border-indigo-100/60 p-6 shadow-sm">
+                <!-- Autopopulated active challenge based on the selected Stop -->
+            </div>
+
+            <!-- Dynamic Project Workspace Section -->
+            <div id="writingPortfolioBox" class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+                    <div>
+                        <span id="workspaceBadge" class="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider font-sans">Active writing portfolio</span>
+                        <h3 id="workspaceTitle" class="text-lg font-serif-header font-bold text-slate-900 mt-1">Massachusetts Fantasy Spooky Story</h3>
+                        <p id="workspaceSubtitle" class="text-xs text-slate-500">Draft your final task project matching the required checklist criteria.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="charCount" class="text-xs font-mono bg-slate-100 px-2 py-1 rounded text-slate-600">0 characters</span>
+                    </div>
+                </div>
+                
+                <textarea id="portfolioTextarea" oninput="updateCharCount()" rows="8" placeholder="Type your B1 project draft here..." class="w-full border border-slate-200 rounded-xl p-4 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-slate-50/50 mb-4 font-mono"></textarea>
+                
+                <div class="flex items-center justify-between gap-3">
+                    <button onclick="saveProjectDraft()" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-slate-200 hover:bg-slate-50 rounded-lg transition">
+                        <i data-lucide="save" class="h-3.5 w-3.5"></i>
+                        Save Draft
+                    </button>
+                    
+                    <button onclick="submitProjectDraft()" class="flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition shadow-md">
+                        <i data-lucide="send" class="h-3.5 w-3.5"></i>
+                        Submit to Teacher
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulated Teacher Dashboard Console (Only visible if setRole('teacher')) -->
+            <div id="teacherConsole" class="bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 hidden animate-scaleIn">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 bg-amber-500 text-slate-950 rounded-lg">
+                            <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif-header text-lg font-bold">Teacher Grading Console</h3>
+                            <p class="text-xs text-slate-400">Review class drafts, assign B1 stamps and feedback.</p>
+                        </div>
+                    </div>
+                    <span class="text-xs bg-slate-800 border border-slate-700 text-slate-300 font-mono px-2 py-0.5 rounded">Active Syllabus: B1 Cross Country US Trip</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <!-- Grade Submissions -->
+                    <div class="md:col-span-7 space-y-4">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Inspect Student Portfolio Draft</h4>
+                        <div id="teacherDraftInspectBox" class="bg-slate-950 p-4 rounded-xl border border-slate-800 max-h-[180px] overflow-y-auto text-xs font-mono text-slate-300">
+                            No student submission loaded yet. Draft something and hit 'Submit to Teacher'.
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="gradeSubmission('pass')" class="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow-md">
+                                <i data-lucide="check-circle" class="h-3.5 w-3.5"></i>
+                                Approve & Grant Stamp
+                            </button>
+                            <button onclick="gradeSubmission('reject')" class="flex items-center gap-1 px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg transition shadow-md">
+                                <i data-lucide="x-circle" class="h-3.5 w-3.5"></i>
+                                Request Revisions
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Class Materials Updates Manager -->
+                    <div class="md:col-span-5 border-l border-slate-800 pl-0 md:pl-6 space-y-4">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Add Dynamic Class Materials</h4>
+                        <p class="text-[10px] text-slate-400">Need to insert a Moodle quiz or worksheet halfway through the year? Insert it here to generate a Sync Code.</p>
+                        <div class="space-y-2 text-xs">
+                            <label class="block text-[10px] text-slate-400">Select Target State Stop</label>
+                            <select id="teacherNewResourceState" class="w-full bg-slate-950 text-slate-300 border border-slate-800 p-2 rounded-lg text-xs">
+                                <option value="0">Massachusetts (Stop 1)</option>
+                                <option value="1">New York (Stop 2)</option>
+                                <option value="2">Texas (Stop 3)</option>
+                                <option value="3">Utah (Stop 4)</option>
+                                <option value="4">Louisiana (Stop 5)</option>
+                                <option value="5">Georgia (Stop 6)</option>
+                                <option value="6">Nevada (Stop 7)</option>
+                                <option value="7">California (Stop 8)</option>
+                                <option value="8">Washington, D.C. (Stop 9)</option>
+                            </select>
+                            
+                            <label class="block text-[10px] text-slate-400">Resource Title</label>
+                            <input id="teacherNewResourceName" type="text" placeholder="e.g., Salem Witch Trials extra reading game" class="w-full bg-slate-950 text-slate-300 border border-slate-800 p-2 rounded-lg text-xs" />
+                            
+                            <label class="block text-[10px] text-slate-400">Resource URL / Link</label>
+                            <input id="teacherNewResourceUrl" type="text" placeholder="e.g., https://moodle.myschool.cat" class="w-full bg-slate-950 text-slate-300 border border-slate-800 p-2 rounded-lg text-xs" />
+                            
+                            <button onclick="addNewDynamicResource()" class="w-full py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg transition text-xs flex items-center justify-center gap-1">
+                                <i data-lucide="plus-circle" class="h-3.5 w-3.5"></i>
+                                Add Resource & Generate Code
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Codes Panel -->
+                <div id="generatedCodesBox" class="mt-4 pt-4 border-t border-slate-800 hidden">
+                    <span class="text-xs font-bold text-amber-400 block mb-1">Generated Sync Code:</span>
+                    <p class="text-[10px] text-slate-400 mb-2">Share this code with your students! They can paste it in the "Sync Class Code" window in their headers to automatically see the new materials.</p>
+                    <div class="flex items-center gap-2">
+                        <textarea id="generatedCodeArea" readonly class="bg-slate-950 text-slate-300 p-2 border border-slate-800 rounded-lg text-[10px] font-mono flex-grow resize-none" rows="2"></textarea>
+                        <button onclick="copyGeneratedCode()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg transition flex items-center gap-1">
+                            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+            <p class="font-serif-header text-sm text-white font-bold">Cross Country US Trip - English B1 Syllabus App</p>
+            <p class="mt-1 text-[11px] text-slate-500">Design Concept under CC BY-NC-ND licenses. Handcrafted for B1 Level Students & Teachers.</p>
+        </div>
+        <div class="flex items-center gap-4 text-slate-500">
+            <span>Room 7 - class journal tracker</span>
+            <span>&middot;</span>
+            <span class="font-bold text-indigo-400">Destination B1 Reference App</span>
+        </div>
+    </div>
+</footer>
+
+<!-- Application Scripts -->
+<script>
+    // State Data and Syllabus Program copied directly from Slide PDF Pages
+    const STOPS_DATA = [
+        {
+            title: "Massachusetts",
+            unitTitle: "1.- Always Practice Safe Hex",
+            textType: "Fantasy Spooky Story (Narrative/Descriptive)",
+            genre: "Story",
+            register: "Standard / Written",
+            stamps: "🧙‍♀️ Massachusetts Salem Hex",
+            objectives: [
+                "To raise awareness of classmates as a learning source and to take responsibility for one’s own learning.",
+                "To promote gender equality and denounce gender stereotypes and roles."
+            ],
+            checklists: [
+                "Vocab for people's personality and places",
+                "Time adverbs and linkers",
+                "Present simple and continuous (stative verbs)",
+                "Narrative tenses and 'used to' structures",
+                "Proverbs to finish a story",
+                "The schwa sound /ə/ and -ed pronunciation"
+            ],
+            // Daily class log extracted page by page from Slides
+            journal: [
+                {
+                    date: "Monday, September 22",
+                    inClass: [
+                        "Warm up: Ice breaker & Moodle registration.",
+                        "The US Map: What do we already know about it?",
+                        "Introduction to the FINAL TASK: fantasy spooky story.",
+                        "Discussing the Course Info Day 1 guidelines.",
+                        "Reading 'Who's outside my door?' (spooky story model) & checking fantasy story traits.",
+                        "Start designing the initial draft of our characters."
+                    ],
+                    atHome: [
+                        "Complete Moodle registration.",
+                        "Read carefully the General Agreement (GA) & Course Info Day 1 (emergency plan)."
+                    ]
+                },
+                {
+                    date: "Wednesday, September 24",
+                    inClass: [
+                        "Warm up game: Sticky fantasy character on your back.",
+                        "Cultural context: 'Why Salem?' & witch history.",
+                        "Jigsaw read 'Salem: The Witch City' to explore the place & complete comprehension questions.",
+                        "Fantasy genre mechanics & personality/feelings vocabulary."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 12 - Friends and Relations vocabulary (people, traits, relationships)."
+                    ]
+                },
+                {
+                    date: "Monday, September 29",
+                    inClass: [
+                        "Warm up: Explore Destination B1 Unit 12 together & see how to maximize the book.",
+                        "Review vocabulary to describe personality and feelings.",
+                        "Listening comprehension (CO): History of Halloween.",
+                        "Analyze 'In a dark, dark room' spooky setting descriptions.",
+                        "Drawing dictation game (classmate instructions)."
+                    ],
+                    atHome: [
+                        "Complete Destination B1: Unit 12 Exercises (if not finished)."
+                    ]
+                },
+                {
+                    date: "Wednesday, October 1",
+                    inClass: [
+                        "Warm up: Review Unit 12 + vocabulary to describe people.",
+                        "Reading 'Witchcraft: Myth or Fact?' to introduce Stative Verbs.",
+                        "Explore Destination B1: Unit 1 (Present Simple, Continuous, and Stative Verbs).",
+                        "Study 'A Brief History of the Salem Witch Trials'.",
+                        "Explore Destination B1: Unit 2 (Past Simple, Past Continuous, Used to).",
+                        "Briefly discuss Course Info Day 2."
+                    ],
+                    atHome: [
+                        "Finish exercises from Units 1 and 2 of Destination B1.",
+                        "Listen (CO): 'Ugly history of witch hunts' video."
+                    ]
+                },
+                {
+                    date: "Monday, October 6",
+                    inClass: [
+                        "Warm up: HW review + narrative tenses mechanics (how we stack tenses to build suspense).",
+                        "The 'Writing Race' activity (narrative tense speed training).",
+                        "Reading challenge: 'Howl at the Moon Night' - solve what happened.",
+                        "Analyze useful Proverbs to complete narrative structures."
+                    ],
+                    atHome: [
+                        "Review how narrative tenses are used to build story plots."
+                    ]
+                },
+                {
+                    date: "Wednesday, October 8",
+                    inClass: [
+                        "Warm up: Reading (CE) 'Gender Differences: Fact or Myth?'.",
+                        "Co-build our collaborative Unit Dictionary.",
+                        "Reading 'Salem Spooky Story' to extract time adverbs & linkers.",
+                        "Watch the class pronunciation video on '-ed' endings.",
+                        "Proverb review + Chain writing game (using verbs, connectives, and proverbs)."
+                    ],
+                    atHome: [
+                        "Contribute at least 2 entries to our Unit Dictionary.",
+                        "Practice -ed sound rules.",
+                        "Read (CE) 'Bad journey? Not so sure!'."
+                    ]
+                },
+                {
+                    date: "Monday, October 13",
+                    inClass: [
+                        "Warm up: Review chain writing & inspect dictionary updates.",
+                        "Interactive workspace on story enhancement & plot structure.",
+                        "Listen (CO): Interview with Massachusetts storyteller Paul Theroux.",
+                        "Introduction to the Schwa sound /ə/ + video drill.",
+                        "Limericks storytelling practice (focusing on -ed, /ə/, and text rhythm)."
+                    ],
+                    atHome: [
+                        "Listen (CO): 'Dumb Supper' tradition.",
+                        "Read (CE): Paul Theroux's 'Thoughts on being a man'."
+                    ]
+                },
+                {
+                    date: "Wednesday, October 15 (Final Task Day)",
+                    inClass: [
+                        "Warm up: On-screen vocabulary recap.",
+                        "Launch 'Salem Haunted Happenings Instagram Magazine writing contest' & read rules.",
+                        "Check the 2024 contest winner sample: Salem Haunted Happenings.",
+                        "Go over the 'Checklist for narrative story'.",
+                        "Draft the Final Task spooky story in the workspace.",
+                        "Conduct peer-assessment of another group's draft."
+                    ],
+                    atHome: [
+                        "Review feedback on your spooky story draft.",
+                        "Brain teaser: Wednesday Addams' wig."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "New York",
+            unitTitle: "2.- The Five Boroughs",
+            textType: "Oral comparison Vlog Post (Narrative/Argumentative Intro)",
+            genre: "Vlog post",
+            register: "Familiar / Oral",
+            stamps: "🦃 New York Thanksgiving",
+            objectives: [
+                "To exchange information about personal stories that have marked us in some way.",
+                "To exchange experiences from the world of sports and food.",
+                "To reflect on the values that sport promotes."
+            ],
+            checklists: [
+                "Language to give your opinion",
+                "Vocabulary for shopping, food, and sport",
+                "Adjectives: comparative, superlative, and strong options",
+                "Present perfect vs past simple",
+                "IPA symbols (vowels and consonants)",
+                "Stress to convey meaning"
+            ],
+            journal: [
+                {
+                    date: "Monday, October 20",
+                    inClass: [
+                        "Warm up: Spooky Story feedback & using the connectors 'while/during/for'.",
+                        "Plot twist: We won the Salem writing contest and fly to New York City!",
+                        "Jigsaw read blog posts: 'Thanksgiving: Tradition or Capitalism?'.",
+                        "Deconstruct the Vlog layout & video guidelines.",
+                        "Discussion: What is your favorite local celebration?"
+                    ],
+                    atHome: [
+                        "Explore 'The Pilgrims: Past simple or perfect?'.",
+                        "Read (CE): 'Native American Indians'."
+                    ]
+                },
+                {
+                    date: "Wednesday, October 22",
+                    inClass: [
+                        "Warm up: Review Homework.",
+                        "Explore Destination B1: Unit 4 (Present Perfect Simple and Continuous).",
+                        "Listen (CO): 'Thanksgiving grocery shopping' (Vlog study) + food verbs.",
+                        "Speaking (EiO): Holiday grocery shopping roleplay."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 5 (Past Perfect Simple and Continuous).",
+                        "Grammar review task: Thanksgiving in NY.",
+                        "Watch (CO): 'The surprising science of food'.",
+                        "Complete Destination B1 Unit 4 exercises."
+                    ]
+                },
+                {
+                    date: "Monday, October 27",
+                    inClass: [
+                        "Warm up: Present Perfect vs Past Simple review.",
+                        "Celebrations vocabulary expansion.",
+                        "Listen (CO): 'Food for 5,000 people'.",
+                        "Food waste mini-debate using 'Opinion Phrases'."
+                    ],
+                    atHome: [
+                        "Add new terms to our collaborative Unit 2 Dictionary."
+                    ]
+                },
+                {
+                    date: "Wednesday, October 29",
+                    inClass: [
+                        "Warm up: Food vocabulary speed game.",
+                        "Turkey Bowl introduction.",
+                        "Sports and strong adjectives study.",
+                        "Debate: Comparing local festivities to Thanksgiving + Feedback."
+                    ],
+                    atHome: [
+                        "Take a photo of your meal (breakfast/lunch/dinner) for next class.",
+                        "Optional grammar check: Destination B1 Unit 26 (Comparatives & Superlatives).",
+                        "Worksheets: 'Still, Yet, Already' & 'For, Since, Ago'.",
+                        "Listen (CO): 'Fast food goes organic'.",
+                        "Reading (CE): 'ilovecheese.com' and 'Seoul's Street Culture'.",
+                        "Happy Castanyeen! 🎃"
+                    ]
+                },
+                {
+                    date: "Wednesday, November 5",
+                    inClass: [
+                        "Warm up: Describe your meals & how you cooked them using strong adjectives.",
+                        "Sports Domino (play, do, go collocations).",
+                        "Health & body vocabulary study.",
+                        "Introduction to the IPA (International Phonetic Alphabet) vowel symbols.",
+                        "Braingle riddle: 'I am so small...'."
+                    ],
+                    atHome: [
+                        "Practice IPA phonetics online.",
+                        "Study Destination B1: Unit 30 - Body and Lifestyle vocabulary.",
+                        "Do comparative/superlative online quiz.",
+                        "Listen (CO): 'Refugee Olympics' & Read (CE): 'Norovirus'.",
+                        "Review 'used to, be used to, get used to' differences.",
+                        "More practice: Past perfect vs Past simple."
+                    ]
+                },
+                {
+                    date: "Monday, November 10",
+                    inClass: [
+                        "Warm up: Body and Lifestyle vocab quick review.",
+                        "Braingle & Dictation game: 'A sheet you keep'.",
+                        "Read (CE): 'The Shopping Scene'.",
+                        "Speaking (MO): Interactive roleplay shopping for a birthday party.",
+                        "Group project setup: Start scripting your Thanksgiving vs Local Festivity comparison vlog."
+                    ],
+                    atHome: [
+                        "Read (CE): 'Personal Trainers' worksheet."
+                    ]
+                },
+                {
+                    date: "Wednesday, November 12",
+                    inClass: [
+                        "Warm up: Phonetic matches (how letters and sounds disagree).",
+                        "Listen (CO): 'History of Macy's Thanksgiving Parade'.",
+                        "Mediation Strategy 1: Writing linking ideas & contrast connectors.",
+                        "Vlog scripting workshop & checklist evaluation."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 15 - Buying and Selling.",
+                        "Review connectors of contrast, purpose, and reason."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Texas",
+            unitTitle: "Summit Time 1 - My Very First Rodeo",
+            textType: "Class Debate & Informal Past Experience Email",
+            genre: "Class Debate / Email",
+            register: "Standard & Familiar / Oral & Written",
+            stamps: "🤠 Texas Rodeo",
+            objectives: [
+                "To debate the controversial use of animals in traditional festivities.",
+                "To write an informal letter/email recounting a past experience with a personal touch."
+            ],
+            checklists: [
+                "Contrast & purpose clauses (although, despite, in order to)",
+                "Narrative tenses to state past experience",
+                "Silent letters and sentence stress patterns"
+            ],
+            journal: [
+                {
+                    date: "Monday, November 17",
+                    inClass: [
+                        "Warm up: Buying and selling vocabulary check.",
+                        "Phonetic drill: Silent letter soup (find the silent vowels/consonants).",
+                        "Sentence stress game: 'I want to celebrate Thanksgiving in NY' stress drills.",
+                        "Draft review: Check email structure & prep vlog recording gear."
+                    ],
+                    atHome: [
+                        "Online Quiz: Narrative tenses review.",
+                        "Online Quiz: Present Perfect or Past Simple?"
+                    ]
+                },
+                {
+                    date: "Wednesday, November 19 (Evaluation Day)",
+                    inClass: [
+                        "Warm up: Clauses of contrast, purpose, and reason rapid-fire.",
+                        "Read (CE): 'The History of Rodeos'.",
+                        "EVALUATION TASK: Class Debate 'The cowboy, the matador, and the animal'.",
+                        "EVALUATION TASK (EiE 2): Write 'Friendship with that cow' experience draft.",
+                        "Teacher provides oral evaluation and feedback."
+                    ],
+                    atHome: [
+                        "Write your final email draft to Cassidy (using the informal email checklist)."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Utah",
+            unitTitle: "3.- Behind the Zion Curtain",
+            textType: "Movie Review",
+            genre: "Review",
+            register: "Standard / Written",
+            stamps: "🐱 Utah Zion Trail",
+            objectives: [
+                "To exchange tastes and experiences related to the world of cinema and TV series.",
+                "To exchange information about our experience at school.",
+                "To express future plans, make promises, predictions, offers, and spontaneous decisions."
+            ],
+            checklists: [
+                "Prepositions of time and place",
+                "Vocabulary for movies and education",
+                "Passive voice (present/past simple and continuous)",
+                "Future time clauses",
+                "Future forms and 1st/2nd conditionals",
+                "Pronunciation of vowels: /iː/ - /ɪ/ and /ɜː/ - /ɔː/"
+            ],
+            journal: [
+                {
+                    date: "Monday, November 24",
+                    inClass: [
+                        "Warm up: Watch some student NY comparisons vlogs together + live peer-review feedback.",
+                        "Receive feedback on 'Friendship with that cow' email task.",
+                        "Storyline transition: After our rodeo adventure in Texas, we feel like movie stars and head to Salt Lake City, Utah!",
+                        "FINAL TASK outline: Write a movie review of a Sundance Film Festival entry for 'Pop-Up Magazine'.",
+                        "Listen (CO): 'Things to know before you go to Utah'.",
+                        "Read 'Utah: A place full of surprises' (introduces movie prepositions & Sundance history)."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 8 - Prepositions of time and place.",
+                        "Grammar check: 'FOR' vs 'TO' differences."
+                    ]
+                },
+                {
+                    date: "Wednesday, November 26",
+                    inClass: [
+                        "Warm up: Preposition check.",
+                        "Discussion: 'Let's go to the movies!' movie preferences.",
+                        "Watch (CO): 'Robert Redford on the Sundance Story'.",
+                        "Deconstruct a real movie review: 'Sundance Winner 2020: Minari'."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 10 - The Passive Voice.",
+                        "Add movie terms to our collaborative Utah Dictionary.",
+                        "Read (CE): 'What's it like to be a stuntwoman?'."
+                    ]
+                },
+                {
+                    date: "Monday, December 1",
+                    inClass: [
+                        "Warm up: Passive structures review.",
+                        "MDRS running dictation: Discover future space movies.",
+                        "Sundance vocabulary compilation.",
+                        "Unit Dictionary check."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 7 - Future forms (Will, Be Going To, Present Continuous/Simple).",
+                        "Online exercises for Passive Voice."
+                    ]
+                },
+                {
+                    date: "Wednesday, December 3",
+                    inClass: [
+                        "Warm up: Pronunciation patterns: /iː/ (sheep) vs /ɪ/ (ship) sounds.",
+                        "Lost in Translation? Writing race using Future and Passive forms.",
+                        "Read 'The Zion Curtain' to introduce Future Time Clauses & 1st/2nd Conditionals."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 28 - Conditionals 1 (1st and 2nd).",
+                        "Complete future time clauses worksheets."
+                    ]
+                },
+                {
+                    date: "Wednesday, December 10",
+                    inClass: [
+                        "Warm up: Conditional structure review.",
+                        "Prompt: 'What would you do if you were me?'.",
+                        "Reading: 'Sundance goes to school' (introducing school & educational vocabulary).",
+                        "Interactive debate: 'Learning English on Screen' + Teacher feedback."
+                    ],
+                    atHome: [
+                        "Online Quiz: 1st Conditional and Future time clauses.",
+                        "Online Quiz: 2nd Conditionals.",
+                        "Study Destination B1: Unit 6 - Learning and Doing vocabulary.",
+                        "Start drafting your Movie Review on the workspace."
+                    ]
+                },
+                {
+                    date: "Monday, December 15",
+                    inClass: [
+                        "Warm up: HW review + speaking task (EiO): School Days.",
+                        "Review B1 advice for oral exams.",
+                        "Explore the /ɜː/ (bird) vs /ɔː/ (door) vowel contrast.",
+                        "Watch (CO): 'Deaf actors make history at Sundance'."
+                    ],
+                    atHome: [
+                        "Listen (CO): 'Shanghai schools' story.",
+                        "Review common B1 Phrasal Verbs."
+                    ]
+                },
+                {
+                    date: "Wednesday, December 17 (Term End)",
+                    inClass: [
+                        "Warm up: Utah Dictionary final check.",
+                        "Pronunciation Domino: /iː/-/ɪ/-/ɜː/-/ɔː/ card battle.",
+                        "Play the end-of-term Kahoot review quiz.",
+                        "Secret Santa: Exchange your written Movie Reviews!",
+                        "Finger Food party! Enjoy your holidays! 🧁"
+                    ],
+                    atHome: [
+                        "Read/Listen over the break: school stories, exams debate, sports cheating, and multi-faith holiday celebrations."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Louisiana",
+            unitTitle: "4.- How's Ya Mama An' Them?",
+            textType: "Oral Presentation on Social Justice",
+            genre: "Presentation",
+            register: "Familiar / Oral",
+            stamps: "🎭 Louisiana MardiGras",
+            objectives: [
+                "To reflect on the different family models and types of people.",
+                "To become aware of the importance of our behavior in society.",
+                "To find creative ways of improving oneself as well as social justice."
+            ],
+            checklists: [
+                "Vocabulary for families & relationships",
+                "Modals I: Ability, permission, advice",
+                "Modals II: Obligation, probability, possibility",
+                "Vocabulary for animals and nature",
+                "Relative clauses (defining and non-defining)",
+                "Articles (a/an, the, - zero article)",
+                "Connected speech patterns"
+            ],
+            journal: [
+                {
+                    date: "Monday, January 12",
+                    inClass: [
+                        "Warm up: Catch-up conversation about winter holidays.",
+                        "Storyline transition: Leaving Utah, we head to New Orleans, Louisiana!",
+                        "Listen (CO): 'The Louisiana Purchase'.",
+                        "Read 'Louisiana: A dark past and a bright present' to introduce historical issues."
+                    ],
+                    atHome: [
+                        "Obtain our reader 'Martin Luther King' (MLK biography).",
+                        "Ensure all term 1 tasks are finalized."
+                    ]
+                },
+                {
+                    date: "Wednesday, January 14",
+                    inClass: [
+                        "Warm up: Discussing 'Black People in America' civil rights.",
+                        "Defining Stereotypes + family types vocabulary.",
+                        "Speaking (EiO): Families.",
+                        "Introduce the FINAL TASK: Oral Presentation on Social Justice.",
+                        "Form presentation groups."
+                    ],
+                    atHome: [
+                        "Listen (CO): 'Different kinds of families'."
+                    ]
+                },
+                {
+                    date: "Monday, January 19",
+                    inClass: [
+                        "Warm up: 'How well-mannered are we?' (discussing manners as social justice).",
+                        "Read (CE): 'Manners in English-speaking countries'.",
+                        "Watch (CO): 'How to raise well-mannered kids'.",
+                        "Study Destination B1: Units 19-20 (Modals of ability, permission, advice, obligation)."
+                    ],
+                    atHome: [
+                        "Read (CE): 'How much have you got to give?'.",
+                        "Complete Destination B1: Units 19 & 20.",
+                        "Add initial terms to our Louisiana Unit Dictionary."
+                    ]
+                },
+                {
+                    date: "Wednesday, January 21",
+                    inClass: [
+                        "Warm up: Modals review.",
+                        "Study Destination B1: Unit 14 - Articles.",
+                        "Play 'Breaking the Myth' grammar game (Articles a/an, the, ∅).",
+                        "Read MLK Reader Chapters 1 & 2."
+                    ],
+                    atHome: [
+                        "Watch (CO): 'China's Social Credit Score'.",
+                        "Complete Destination B1: Unit 14.",
+                        "Read MLK Reader Chapters 3 & 4.",
+                        "Review modals of deduction vs prohibition."
+                    ]
+                },
+                {
+                    date: "Monday, January 26",
+                    inClass: [
+                        "Warm up: Articles review.",
+                        "Case study: 'Zoosiana' (animal rights).",
+                        "Group project workshop: Crafting presentation slides & checklists.",
+                        "Tutorial: Oral presentation delivery guidelines."
+                    ],
+                    atHome: [
+                        "Watch: 'Technical College Presentation' and list key speaking tips."
+                    ]
+                },
+                {
+                    date: "Wednesday, January 28",
+                    inClass: [
+                        "Warm up: Rephrasing Clauses of Contrast.",
+                        "Reading 'About Mardi Gras' (introduces relative clauses).",
+                        "Group project workspace: Refine slides & speaking transitions.",
+                        "Discuss MLK Reader Chapter 3 details."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 17 - Relative Clauses.",
+                        "Read (CE): 'Dog Runs 4 Miles for Help'.",
+                        "Study Destination B1: Unit 36 - Nature and the universe vocabulary."
+                    ]
+                },
+                {
+                    date: "Monday, February 2",
+                    inClass: [
+                        "Warm up: Nature and Universe vocabulary check.",
+                        "Listen & fill gaps: 'Mardi Gras Mambo'.",
+                        "Connected Speech introduction (linking, intrusion, and contraction drills).",
+                        "MLK Reader: Read Chapter 4."
+                    ],
+                    atHome: [
+                        "Finalize slides & rehearse group presentations.",
+                        "Review 'Must Dos and Don'ts in Oral Presentations'."
+                    ]
+                },
+                {
+                    date: "Wednesday, February 4 (Presentation Day)",
+                    inClass: [
+                        "EVALUATION TASK: Delivery of Social Justice Oral Presentations.",
+                        "Peer feedback evaluation & grading."
+                    ],
+                    atHome: [
+                        "Review your group's presentation grades."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Georgia",
+            unitTitle: "Summit Time 2 - The Peach State",
+            textType: "Oral Presentation & Opinion Mediation Article",
+            genre: "Oral Presentation / Article",
+            register: "Standard / Written & Oral",
+            stamps: "🚜 Georgia Peach",
+            objectives: [
+                "To watch a presentation on a revolutionary invention.",
+                "To write an opinion mediation article about another creation."
+            ],
+            checklists: [
+                "Articles and passive voice to describe mechanical items",
+                "Language to describe use & functions"
+            ],
+            journal: [
+                {
+                    date: "Monday, February 9",
+                    inClass: [
+                        "Storyline transition: From Mardi Gras in New Orleans, we head to Atlanta, Georgia - home of Coca-Cola!",
+                        "Discussion: 'Native American Inventions'.",
+                        "EVALUATION TASK: Write a short article: 'Top invention for your town'."
+                    ],
+                    atHome: [
+                        "Watch presentation videos on revolutionary inventions. Pick one and draft your evaluation article about it."
+                    ]
+                },
+                {
+                    date: "Wednesday, February 11 (Review Day)",
+                    inClass: [
+                        "Reading Mock practice (CE pre-test).",
+                        "Listening Mock practice (CO pre-test)."
+                    ],
+                    atHome: [
+                        "Review B1 vocabulary & structures."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Nevada",
+            unitTitle: "5.- Winner, Winner, Chicken Dinner!",
+            textType: "Biography of a Historical Figure",
+            genre: "Biography",
+            register: "Standard / Written",
+            stamps: "🎰 Nevada Slot777",
+            objectives: [
+                "To interview each other to discover personal and historical details.",
+                "To reflect on how money influences us for good and bad.",
+                "To reflect and draw conclusions on how we choose our professions."
+            ],
+            checklists: [
+                "Reported Speech structures",
+                "Question Tags (rising vs falling intonation)",
+                "Verb Patterns (Gerunds vs Infinitives, Make vs Do)",
+                "Vocabulary for daily life (home, work, money, and crime)",
+                "Pronouns and possessive determiners",
+                "Homophones & question intonation patterns"
+            ],
+            journal: [
+                {
+                    date: "Monday, February 16",
+                    inClass: [
+                        "Storyline transition: From Georgia, we fly to Las Vegas, Nevada!",
+                        "Jigsaw reading: 'Frank Sinatra & Céline Dion: Legends of Vegas' (biography structure study).",
+                        "Listen (CO): '$273M lotto ticket winner' + debate on money/wealth.",
+                        "Study Destination B1: Unit 27 - Working and Earning introduction."
+                    ],
+                    atHome: [
+                        "Complete Destination B1: Unit 27 exercises."
+                    ]
+                },
+                {
+                    date: "Wednesday, February 18",
+                    inClass: [
+                        "Warm up: Vocabulary hangman (Unit 27).",
+                        "Speaking (MO): Choosing the best career path.",
+                        "Reading: 'Bugsy Siegel: from a small desert town to a gambling mecca' (introduces verb patterns).",
+                        "Discussion: Why study history?"
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 24 - Crime and Punishment vocabulary.",
+                        "Read (CE): 'The History of Las Vegas'.",
+                        "Complete worksheets on Verb patterns (gerund vs infinitive)."
+                    ]
+                },
+                {
+                    date: "Monday, February 23 (Special class)",
+                    inClass: [
+                        "Warm up (CE): 'Why are we obsessed with True Crime?'.",
+                        "CSI Las Vegas: Solve a mystery in class.",
+                        "Watch (CO): 'The real CSI Las Vegas'.",
+                        "Study Destination B1: Unit 31 - Reported Speech.",
+                        "Explore Vegas quotes: die/dead/death word forms."
+                    ],
+                    atHome: [
+                        "Online practice: Reported Speech.",
+                        "Contribute definitions to our Nevada Unit Dictionary."
+                    ]
+                },
+                {
+                    date: "Wednesday, February 25 (Special class)",
+                    inClass: [
+                        "Interactive slide study: 'Home, sweet home'.",
+                        "Watch (CO): 'Life Underground: Las Vegas Tunnels'.",
+                        "Critical thinking debate on housing and inequality."
+                    ],
+                    atHome: [
+                        "Optional: Write a short description of your home.",
+                        "Study Destination B1: Unit 3 - Fun and Games.",
+                        "Watch: 'Richard Branson's advice for entrepreneurs'.",
+                        "Preposition quizzes."
+                    ]
+                },
+                {
+                    date: "Monday, March 2",
+                    inClass: [
+                        "Warm up: Fun and Games review Kahoot.",
+                        "Homework check.",
+                        "Speaking game: 'Ask and Tell' (Reported Speech practice).",
+                        "Cultural study: 'Who are the Paiute Native Americans?'."
+                    ],
+                    atHome: [
+                        "Catch up on pending work."
+                    ]
+                },
+                {
+                    date: "Wednesday, March 4",
+                    inClass: [
+                        "Warm up: Reported Speech writing race.",
+                        "Read (CE): 'Alcohol and Gambling in Paiute History'.",
+                        "Group activity: Draft a biography of a historical figure.",
+                        "Explore the checklist for writing biographies."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 16 - Pronouns & possessive determiners.",
+                        "Complete the Las Vegas Unit Survey."
+                    ]
+                },
+                {
+                    date: "Monday, March 9",
+                    inClass: [
+                        "Warm up: Pronouns grammar check.",
+                        "Running dictation: 'Lady Gaga: Live in Vegas' (song: Poker Face).",
+                        "Introduction to Homophones ('Poker Face' vs 'Poke her face' drills).",
+                        "Study Destination B1: Unit 23 - Question tags & indirect questions."
+                    ],
+                    atHome: [
+                        "Complete Destination B1: Unit 23."
+                    ]
+                },
+                {
+                    date: "Wednesday, March 11 (Final Task Day)",
+                    inClass: [
+                        "Warm up: Unit Dictionary final check.",
+                        "Interactive game: Pronunciation misunderstandings & homophones.",
+                        "Roleplay: 'Welcome to Vegas' (using question tags).",
+                        "EVALUATION TASK: Biography swap & matching quiz."
+                    ],
+                    atHome: [
+                        "Review biography grades.",
+                        "Prep for next week's mock exam."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "California",
+            unitTitle: "6.- California Dreamin'",
+            textType: "Round-table Discussion on Ecology & Technology",
+            genre: "Class Debate / Discussion",
+            register: "Familiar / Oral",
+            stamps: "🏄‍♂️ California Surfing",
+            objectives: [
+                "To reflect on our use of technologies and how they affect our lives.",
+                "To compare different ways to move around and see how these affect our planet.",
+                "To develop critical thinking about climate change, power, and decision-making."
+            ],
+            checklists: [
+                "Third Conditional structures",
+                "Uncountable vs Countable nouns & quantifiers",
+                "Vocabulary for travel, transport, and technology",
+                "Language to agree and disagree (advanced B1)",
+                "Words with 's' consonant clusters"
+            ],
+            journal: [
+                {
+                    date: "Wednesday, April 8",
+                    inClass: [
+                        "Warm up: Welcome back! Discuss Spring Break.",
+                        "Storyline transition: After our Vegas casinos trip, we head to eco-friendly San Francisco, California!",
+                        "Vocabulary sorting: Climate vs Weather vs Emergency terms."
+                    ],
+                    atHome: [
+                        "Read (CE): 'Why your recycling isn't working'."
+                    ]
+                },
+                {
+                    date: "Monday, April 13",
+                    inClass: [
+                        "Warm up: Recycling homework review.",
+                        "Watch (CO): 'Upcycling the oceans'.",
+                        "Study Destination B1: Unit 13 - Countable/Uncountable nouns & Unit 25 - So/Such, Too/Enough.",
+                        "Introduction to tech vocabulary."
+                    ],
+                    atHome: [
+                        "Complete Destination B1 Units 13 and 25.",
+                        "Watch (CO): 'High school students go through digital detox'."
+                    ]
+                },
+                {
+                    date: "Wednesday, April 15",
+                    inClass: [
+                        "Warm up: Homework check.",
+                        "Pronunciation check: Technology words stress patterns.",
+                        "Advanced formulas to agree and disagree.",
+                        "Watch (CO): 'Littercam' tech initiative."
+                    ],
+                    atHome: [
+                        "Finish Unit 13/25 worksheets.",
+                        "Contribute vocabulary to our California Dictionary.",
+                        "Review B1 quantifiers (any, no, none)."
+                    ]
+                },
+                {
+                    date: "Monday, April 20",
+                    inClass: [
+                        "Warm up: Quantifiers quiz.",
+                        "Read (CE): 'Small Tech Habits, Big Environmental Impact'.",
+                        "Explore transportation systems & introduce the Third Conditional."
+                    ],
+                    atHome: [
+                        "Study Destination B1: Unit 29 - Third Conditional.",
+                        "Watch (CO): 'Top Gear in the US'."
+                    ]
+                },
+                {
+                    date: "Wednesday, April 22 (Sant Jordi Prep)",
+                    inClass: [
+                        "Warm up: Rehearse Third Conditional forms.",
+                        "All Conditionals practice game (Zero to Third).",
+                        "Read (CE): 'Transportation Systems Around the World'.",
+                        "Speaking (MO): Interactive holiday transit choices."
+                    ],
+                    atHome: [
+                        "Complete Third Conditional practice sheet.",
+                        "Study Destination B1: Unit 9 - Coming and Going."
+                    ]
+                },
+                {
+                    date: "Monday, April 27",
+                    inClass: [
+                        "Warm up: Rehearse coming and going verbs.",
+                        "Watch (CO): 'Climate Change Hotspot: San Francisco is Sinking'.",
+                        "Group project: Solve San Francisco flooding issues using agreement/disagreement phrases.",
+                        "Ecology mini-debate."
+                    ],
+                    atHome: [
+                        "Read Animal Farm Chapters 1 & 2."
+                    ]
+                },
+                {
+                    date: "Wednesday, April 29",
+                    inClass: [
+                        "Warm up: Connected speech acronyms (e.g., ASap, FYI).",
+                        "Study 'Swearing: The Climate Curse' text."
+                    ],
+                    atHome: [
+                        "Read Animal Farm Chapters 3 & 4."
+                    ]
+                },
+                {
+                    date: "Monday, May 4",
+                    inClass: [
+                        "Warm up Speaking: 'In a few words' - survey and record classmate opinions.",
+                        "Review classmate voice recordings & analyze pronunciation errors.",
+                        "Drill: Words starting with 's' consonant clusters (preventing Spanish 'es-').",
+                        "Quiz: Commonly misspelled words."
+                    ],
+                    atHome: [
+                        "Finish reading Animal Farm."
+                    ]
+                },
+                {
+                    date: "Wednesday, May 6 (Final Task Day)",
+                    inClass: [
+                        "Warm up: Animal Farm final discussion.",
+                        "Review roundtable guidelines.",
+                        "EVALUATION TASK: Class Roundtable Discussion on climate change & technology."
+                    ],
+                    atHome: [
+                        "Submit California Unit Survey."
+                    ]
+                }
+            ]
+        },
+        {
+            title: "Washington, D.C.",
+            unitTitle: "Summit Time 3 - Inside the Beltway",
+            textType: "Farewell Tips Email/Letter to future B1 students",
+            genre: "Email",
+            register: "Standard / Written & Read Out Loud",
+            stamps: "🏛 Washington Beltway",
+            objectives: [
+                "To write a farewell tips letter to future B1 students."
+            ],
+            checklists: [
+                "Narrative, instructive, and argumentative structures to offer guidance",
+                "Review of all tenses and structures learned during the year"
+            ],
+            journal: [
+                {
+                    date: "Monday, May 11",
+                    inClass: [
+                        "Storyline transition: From San Francisco, we arrive at our final destination: Washington, D.C.!",
+                        "Watch (CO): 'Washington DC, US Capital' guide.",
+                        "Reading & Analysis: 'George Washington: A Presidential Farewell Speech'.",
+                        "End-of-course writing race (compile ideas for farewell tips).",
+                        "Speaking game: '3 stories about myself: True or False?'."
+                    ],
+                    atHome: [
+                        "Brainstorm your learning milestones and tips for next year's class."
+                    ]
+                },
+                {
+                    date: "Wednesday, May 13 (Final Task Day)",
+                    inClass: [
+                        "Warm up speaking: 'What's your opinion?' cards.",
+                        "Checklist: What makes your writing outstanding?",
+                        "EVALUATION TASK: Write a Farewell Tips Letter in your group.",
+                        "Place letters in a sealed envelope for next year's B1 students to open."
+                    ],
+                    atHome: [
+                        "Start studying for the final exam."
+                    ]
+                },
+                {
+                    date: "Monday, May 18 (Last Class)",
+                    inClass: [
+                        "Practice story prompts: 'When I arrived at the station...'.",
+                        "Informal email review checklists.",
+                        "Final speaking exam mock drills."
+                    ],
+                    atHome: [
+                        "Complete study worksheets before exam day."
+                    ]
+                }
+            ]
+        }
+    ];
+
+    // Global App State
+    let currentState = {
+        role: "student",
+        activeStopIndex: 0,
+        unlockedStamps: [], // saved in localStorage
+        submissions: {}, // saves text drafts: {stopIndex: "text..."}
+        dynamicResources: [], // extra items added by teacher: {stopIndex, title, url}
+        journalProgress: {} // tracks checkable class days: { "stop-day": true }
+    };
+
+    // Load Data on Startup
+    function initApp() {
+        const savedStamps = localStorage.getItem("b1_trip_stamps");
+        if (savedStamps) currentState.unlockedStamps = JSON.parse(savedStamps);
+
+        const savedSubmissions = localStorage.getItem("b1_trip_submissions");
+        if (savedSubmissions) currentState.submissions = JSON.parse(savedSubmissions);
+
+        const savedResources = localStorage.getItem("b1_trip_resources");
+        if (savedResources) currentState.dynamicResources = JSON.parse(savedResources);
+
+        const savedJournal = localStorage.getItem("b1_trip_journal");
+        if (savedJournal) currentState.journalProgress = JSON.parse(savedJournal);
+
+        const savedRole = localStorage.getItem("b1_trip_role");
+        if (savedRole) setRole(savedRole);
+        else setRole("student");
+
+        selectStop(0);
+        updateOverallProgress();
+        lucide.createIcons();
+    }
+
+    // Switch Role (Student / Teacher)
+    function setRole(role) {
+        currentState.role = role;
+        localStorage.setItem("b1_trip_role", role);
+
+        const btnStudent = document.getElementById("btnRoleStudent");
+        const btnTeacher = document.getElementById("btnRoleTeacher");
+        const teacherConsole = document.getElementById("teacherConsole");
+        const studentWelcome = document.getElementById("studentWelcomeDashboard");
+
+        if (role === "teacher") {
+            btnStudent.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 text-slate-400 hover:text-white";
+            btnTeacher.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 bg-amber-500 text-slate-950 font-bold shadow-sm";
+            teacherConsole.classList.remove("hidden");
+            studentWelcome.classList.add("hidden");
+            loadTeacherInspection();
+        } else {
+            btnStudent.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 bg-indigo-600 text-white shadow-sm";
+            btnTeacher.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 text-slate-400 hover:text-white";
+            teacherConsole.classList.add("hidden");
+            studentWelcome.classList.remove("hidden");
+        }
+        selectStop(currentState.activeStopIndex);
+    }
+
+    // Select Active Stop Stop from Route Map
+    function selectStop(stopIndex) {
+        currentState.activeStopIndex = stopIndex;
+        
+        // Highlight active stop in route sidebar
+        for (let i = 0; i < 9; i++) {
+            const stopEl = document.getElementById(`navStop-${i}`);
+            if (stopEl) {
+                if (i === stopIndex) {
+                    stopEl.className = "relative cursor-pointer group p-2 rounded-xl transition bg-indigo-950/80 border border-indigo-700/60";
+                } else {
+                    stopEl.className = "relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800";
+                }
+            }
+        }
+        
+        const examsEl = document.getElementById("navStop-exams");
+        if (examsEl) {
+            if (stopIndex === 'exams') {
+                examsEl.className = "relative cursor-pointer group p-2 rounded-xl transition bg-indigo-950/80 border border-indigo-700/60";
+            } else {
+                examsEl.className = "relative cursor-pointer group p-2 rounded-xl transition hover:bg-slate-800";
+            }
+        }
+
+        if (stopIndex === 'exams') {
+            renderExamsHub();
+            return;
+        }
+
+        const data = STOPS_DATA[stopIndex];
+        const textDraft = currentState.submissions[stopIndex] || "";
+        
+        // Populate textareas
+        document.getElementById("portfolioTextarea").value = textDraft;
+        updateCharCount();
+
+        // Dynamically update Workspace titles
+        document.getElementById("workspaceTitle").innerText = `${data.title} Final Project`;
+        document.getElementById("workspaceSubtitle").innerText = `Draft your '${data.textType}' here. Key criteria: ${data.checklists.slice(0, 3).join(', ')} etc.`;
+
+        // Render main Syllabus and Classroom Journal
+        renderSyllabusPanel(data, stopIndex);
+        renderInteractiveChallenge(stopIndex);
+        loadTeacherInspection();
+        lucide.createIcons();
+    }
+
+    // Render Syllabus & Classroom Journal Timeline
+    function renderSyllabusPanel(data, stopIndex) {
+        const container = document.getElementById("mainSyllabusContainer");
+        
+        // Dynamic dynamic resources added via sync code or teacher panel
+        const stateResources = currentState.dynamicResources.filter(r => parseInt(r.stopIndex) === stopIndex);
+        let resourcesHtml = "";
+        if (stateResources.length > 0) {
+            resourcesHtml = `
+                <div class="mt-4 p-4 bg-emerald-50 rounded-xl border border-emerald-100 animate-scaleIn">
+                    <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest flex items-center gap-1.5 mb-2">
+                        <i data-lucide="bell" class="h-4 w-4"></i>
+                        New Class Materials Added!
+                    </span>
+                    <ul class="space-y-1.5 text-xs text-emerald-700">
+                        ${stateResources.map(r => `
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+                                <a href="${r.url}" target="_blank" class="font-bold underline hover:text-emerald-950">${r.title}</a>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // Checklist Items Html
+        const checklistHtml = data.checklists.map(item => `
+            <li class="flex items-start gap-2 text-xs text-slate-600">
+                <i data-lucide="check" class="h-4 w-4 text-indigo-500 mt-0.5 flex-shrink-0"></i>
+                <span>${item}</span>
+            </li>
+        `).join('');
+
+        // Journal Timeline Html
+        const journalHtml = data.journal.map((day, dIdx) => {
+            const dayKey = `${stopIndex}-${dIdx}`;
+            const isCompleted = currentState.journalProgress[dayKey] || false;
+            
+            return `
+                <div class="border border-slate-100 rounded-xl bg-slate-50/50 p-4 relative hover:border-slate-200 transition">
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-2 mb-3">
+                        <div>
+                            <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Class Session</span>
+                            <h5 class="text-xs font-bold text-slate-800">${day.date}</h5>
+                        </div>
+                        <label class="flex items-center gap-1.5 cursor-pointer text-[10px] font-semibold text-slate-500 bg-white px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50">
+                            <input type="checkbox" onchange="toggleDayProgress('${dayKey}')" ${isCompleted ? 'checked' : ''} class="rounded text-indigo-600 focus:ring-indigo-500" />
+                            <span>Mark Completed</span>
+                        </label>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <span class="font-bold text-slate-700 flex items-center gap-1 mb-1.5">
+                                <i data-lucide="book-open" class="h-3.5 w-3.5 text-indigo-500"></i>
+                                In Class (Worksheet Roadmap)
+                            </span>
+                            <ul class="space-y-1.5 pl-2 text-slate-600 list-disc list-inside">
+                                ${day.inClass.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="bg-indigo-50/40 p-3 rounded-lg border border-indigo-100/40">
+                            <span class="font-bold text-slate-700 flex items-center gap-1 mb-1.5">
+                                <i data-lucide="home" class="h-3.5 w-3.5 text-indigo-500"></i>
+                                At Home (Assignments)
+                            </span>
+                            <ul class="space-y-1.5 text-slate-600 pl-1">
+                                ${day.atHome.map(item => `
+                                    <li class="flex items-start gap-1.5">
+                                        <i data-lucide="arrow-right-circle" class="h-3 w-3 text-indigo-500 mt-0.5 flex-shrink-0"></i>
+                                        <span>${item}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="space-y-6">
+                <!-- Header of active state stop -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 tracking-widest uppercase">Destination stop #${stopIndex + 1}</span>
+                        <h2 class="text-2xl font-serif-header font-bold text-slate-900 mt-1">${data.title}</h2>
+                        <p class="text-xs text-slate-500">Unit Course: <strong class="text-slate-800">${data.unitTitle}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="speakText('Welcome to ${data.title}. Active Unit is: ${data.unitTitle}')" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition text-slate-600" title="Listen Guide Text">
+                            <i data-lucide="volume-2" class="h-4 w-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Objectives and syllabus specs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-indigo-50/50 rounded-xl p-4 border border-indigo-100/60">
+                        <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-wider mb-2 flex items-center gap-1">
+                            <i data-lucide="target" class="h-4 w-4"></i>
+                            Unit Learning Objectives
+                        </h4>
+                        <ul class="space-y-2 text-xs text-slate-700">
+                            ${data.objectives.map(obj => `<li>&middot; ${obj}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1">
+                            <i data-lucide="checklist" class="h-4 w-4 text-indigo-500"></i>
+                            Core B1 Requirements & Tools
+                        </h4>
+                        <ul class="grid grid-cols-1 gap-1.5">
+                            ${checklistHtml}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Text metadata badge rows -->
+                <div class="flex flex-wrap gap-2 text-[10px] font-semibold">
+                    <span class="bg-slate-100 text-slate-700 px-2 py-1 rounded">Text Type: ${data.textType}</span>
+                    <span class="bg-slate-100 text-slate-700 px-2 py-1 rounded">Genre: ${data.genre}</span>
+                    <span class="bg-slate-100 text-slate-700 px-2 py-1 rounded">Register: ${data.register}</span>
+                </div>
+
+                <!-- Dynamic Resources -->
+                ${resourcesHtml}
+
+                <!-- Class Journal Sequenced Timeline -->
+                <div class="pt-4 border-t border-slate-100">
+                    <h3 class="font-serif-header text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="calendar" class="text-indigo-500 h-5 w-5"></i>
+                        Daily Class Journal Roadmap
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">Check off each classroom day once you complete the required "In Class" items and corresponding "At home" homework exercises.</p>
+                    <div class="space-y-4">
+                        ${journalHtml}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Render Exams Schedule Hub
+    function renderExamsHub() {
+        const container = document.getElementById("mainSyllabusContainer");
+        container.innerHTML = `
+            <div class="space-y-6">
+                <div class="border-b border-slate-100 pb-4">
+                    <span class="text-xs font-bold text-indigo-600 tracking-widest uppercase">Evaluation milestones hub</span>
+                    <h2 class="text-2xl font-serif-header font-bold text-slate-900 mt-1">B1 Mock & Final Exams</h2>
+                    <p class="text-xs text-slate-500">Comprehensive schedule details, resources and revision lists.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 text-white rounded-xl p-5 shadow">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="h-4 w-4"></i>
+                            March: Mock Exams Timeline
+                        </h4>
+                        <div class="space-y-3 text-xs text-slate-300">
+                            <div>
+                                <strong class="text-white block">Monday, March 16: Oral Part</strong>
+                                <p class="text-[11px] text-slate-400">If you are not doing the oral exam today, you don't need to come!</p>
+                            </div>
+                            <div class="border-t border-slate-800 pt-2">
+                                <strong class="text-white block">Wednesday, March 18: Written Part (Starts 10.30h)</strong>
+                                <ul class="list-disc list-inside pl-2 text-[11px] text-slate-400 space-y-0.5">
+                                    <li>EiE task (75 minutes): 10.30 - 11.45 am</li>
+                                    <li>ME task (30 minutes): 11.45 - 12.15 am</li>
+                                </ul>
+                            </div>
+                            <div class="border-t border-slate-800 pt-2">
+                                <strong class="text-white block">Monday, March 23: Written Part II (Starts 10.00h)</strong>
+                                <ul class="list-disc list-inside pl-2 text-[11px] text-slate-400 space-y-0.5">
+                                    <li>Reading CE (50 minutes): 10.00 - 10.50 am</li>
+                                    <li>Listening CO (40 minutes): 10.50 - 11.30 am</li>
+                                    <li>Speaking EiO + MO (35 minutes): 11.30 am</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-indigo-950 to-slate-950 text-white rounded-xl p-5 shadow">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <i data-lucide="award" class="h-4 w-4"></i>
+                            May-June: Final Exams Timeline
+                        </h4>
+                        <div class="space-y-4 text-xs text-slate-300">
+                            <div class="flex justify-between items-center bg-slate-900/50 p-2.5 rounded-lg">
+                                <div>
+                                    <strong class="text-white">Written Part Exam</strong>
+                                    <p class="text-[10px] text-indigo-400">May 29 (15.45 - 20.10h) &middot; Room 13</p>
+                                </div>
+                                <span class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">Scheduled</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center bg-slate-900/50 p-2.5 rounded-lg">
+                                <div>
+                                    <strong class="text-white">Oral Part Exams</strong>
+                                    <p class="text-[10px] text-indigo-400">May 27 (Room 4) & June 4 (Room 2)</p>
+                                </div>
+                                <span class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">Scheduled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <h3 class="font-serif-header text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <i data-lucide="checklist" class="text-indigo-500 h-5 w-5"></i>
+                        Core Items To Review Before The Exams
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="space-y-2 p-3 bg-slate-50 rounded-xl">
+                            <strong class="text-slate-800 flex items-center gap-1"><i data-lucide="book-open" class="h-3.5 w-3.5 text-indigo-500"></i> CE & CO Mock Practice</strong>
+                            <ul class="space-y-1 text-slate-600">
+                                <li>&middot; 'Fancy a tour of Dun Eideann?'</li>
+                                <li>&middot; 'A violin prodigy sees the world'</li>
+                                <li>&middot; 'China's small farms are fading'</li>
+                                <li>&middot; 'Seoul searching'</li>
+                                <li>&middot; Listening: 'Obama's Farewell Address'</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-2 p-3 bg-slate-50 rounded-xl">
+                            <strong class="text-slate-800 flex items-center gap-1"><i data-lucide="mic" class="h-3.5 w-3.5 text-indigo-500"></i> EiO & MO Mock Practice</strong>
+                            <ul class="space-y-1 text-slate-600">
+                                <li>&middot; Speaking Topic: 'A safe living environment'</li>
+                                <li>&middot; Speaking Topic: 'Housing'</li>
+                                <li>&middot; Speaking Topic: 'New course advice'</li>
+                                <li>&middot; Speaking Topic: 'Family types'</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.getElementById("interactiveChallengeBox").innerHTML = `
+            <div class="text-center py-6 space-y-2">
+                <i data-lucide="badge-check" class="h-10 w-10 text-indigo-600 mx-auto"></i>
+                <h4 class="text-sm font-bold text-slate-900">Prepare your final exam with confidence!</h4>
+                <p class="text-xs text-slate-500 max-w-md mx-auto">Make sure to check the rubrics inside Moodle and revise standard spelling rules prior to written day.</p>
+            </div>
+        `;
+    }
+
+    // Toggle day checkbox progress
+    function toggleDayProgress(dayKey) {
+        currentState.journalProgress[dayKey] = !currentState.journalProgress[dayKey];
+        localStorage.setItem("b1_trip_journal", JSON.stringify(currentState.journalProgress));
+        updateOverallProgress();
+    }
+
+    // Render Autocorrective State Mini-games
+    function renderInteractiveChallenge(stopIndex) {
+        const box = document.getElementById("interactiveChallengeBox");
+        box.className = "bg-gradient-to-br from-indigo-50 via-slate-50 to-indigo-50 rounded-2xl border border-indigo-100/60 p-6 shadow-sm";
+        
+        let content = "";
+        
+        switch (stopIndex) {
+            case 0: // Massachusetts -ed sound sorting
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 1: Massachusetts Spooky Game</span>
+                        <h4 class="text-sm font-bold text-slate-900">Drill: Drag or sort these narrative past verbs into their pronunciation baskets:</h4>
+                        <p class="text-xs text-slate-500">Did the scary character /ɪd/, /t/ or /d/ outside your door?</p>
+                        
+                        <div class="grid grid-cols-3 gap-2 py-2">
+                            <div class="p-3 bg-white border border-indigo-100 rounded-xl text-center">
+                                <span class="font-bold text-indigo-600 block">/ɪd/</span>
+                                <span class="text-[10px] text-slate-400">e.g., Decided</span>
+                                <select id="mas-q1" class="mt-2 text-xs bg-slate-50 border border-slate-200 rounded p-1 w-full">
+                                    <option value="">Choose...</option>
+                                    <option value="wanted">wanted</option>
+                                    <option value="scared">scared</option>
+                                    <option value="looked">looked</option>
+                                </select>
+                            </div>
+                            <div class="p-3 bg-white border border-indigo-100 rounded-xl text-center">
+                                <span class="font-bold text-indigo-600 block">/t/</span>
+                                <span class="text-[10px] text-slate-400">e.g., Looked</span>
+                                <select id="mas-q2" class="mt-2 text-xs bg-slate-50 border border-slate-200 rounded p-1 w-full">
+                                    <option value="">Choose...</option>
+                                    <option value="wanted">wanted</option>
+                                    <option value="scared">scared</option>
+                                    <option value="watched">watched</option>
+                                </select>
+                            </div>
+                            <div class="p-3 bg-white border border-indigo-100 rounded-xl text-center">
+                                <span class="font-bold text-indigo-600 block">/d/</span>
+                                <span class="text-[10px] text-slate-400">e.g., Lived</span>
+                                <select id="mas-q3" class="mt-2 text-xs bg-slate-50 border border-slate-200 rounded p-1 w-full">
+                                    <option value="">Choose...</option>
+                                    <option value="wanted">wanted</option>
+                                    <option value="scared">scared</option>
+                                    <option value="watched">watched</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="checkMasChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 1: // NY: Present perfect vs past simple
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 2: New York Thanksgiving Tenses</span>
+                        <h4 class="text-sm font-bold text-slate-900">Select the correct aspect for each Pilgrim or Thanksgiving celebration:</h4>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>1. The Pilgrims</span>
+                                <select id="ny-q1" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="arrived">arrived (Past Simple)</option>
+                                    <option value="have_arrived">have arrived (Present Perfect)</option>
+                                </select>
+                                <span>in America in November 1620.</span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>2. Up to now, Americans</span>
+                                <select id="ny-q2" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="celebrated">celebrated (Past Simple)</option>
+                                    <option value="have_celebrated">have celebrated (Present Perfect)</option>
+                                </select>
+                                <span>Thanksgiving for centuries.</span>
+                            </div>
+                        </div>
+                        <button onclick="checkNyChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 2: // Texas: Clauses of Contrast/Purpose
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 3: Texas Rodeo Clauses</span>
+                        <h4 class="text-sm font-bold text-slate-900">Clauses puzzle: Which connective links the rodeo controversial statements?</h4>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="tx-q1" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="although">Although (Contrast)</option>
+                                    <option value="in_order_to">In order to (Purpose)</option>
+                                </select>
+                                <span>rodeos are historical, many citizens claim animals suffer.</span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>The cowboy trained daily</span>
+                                <select id="tx-q2" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="although">although</option>
+                                    <option value="in_order_to">in order to</option>
+                                </select>
+                                <span>win the first prize trophy.</span>
+                            </div>
+                        </div>
+                        <button onclick="checkTxChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 3: // Utah: Sundance Passive voice
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 4: Utah Sundance Movie Review Passive</span>
+                        <h4 class="text-sm font-bold text-slate-900">Transform this sentence to Passive Voice: 'Robert Redford founded Sundance.'</h4>
+                        <p class="text-xs text-slate-500 font-mono italic">"Sundance ____________ by Robert Redford."</p>
+                        
+                        <input id="ut-q1" type="text" placeholder="Type correct passive verb form (2 words)" class="w-full text-xs p-2 border border-slate-200 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none" />
+                        <button onclick="checkUtChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 4: // Louisiana: Modals of social justice
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 5: Louisiana Manners & Modals</span>
+                        <h4 class="text-sm font-bold text-slate-900">Choose the correct modal to complete the social justice code:</h4>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>1. Citizens</span>
+                                <select id="la-q1" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="must_not">must not (Prohibition)</option>
+                                    <option value="dont_have_to">don't have to (Lack of obligation)</option>
+                                </select>
+                                <span>discriminate against different family types.</span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>2. If you see inequality, you</span>
+                                <select id="la-q2" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="should">should (Advice)</option>
+                                    <option value="might_not">might not (Probability)</option>
+                                </select>
+                                <span>take responsibility to report it.</span>
+                            </div>
+                        </div>
+                        <button onclick="checkLaChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 5: // Georgia: Opinion Mediation
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 6: Georgia Peach Inventions</span>
+                        <h4 class="text-sm font-bold text-slate-900">Identify the correct function expression for Atlanta's top revolutionary invention: Coca-Cola:</h4>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>Coca-Cola was originally invented</span>
+                                <select id="ga-q1" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="to_serve_as">to serve as (Function)</option>
+                                    <option value="although_it">although it (Contrast)</option>
+                                </select>
+                                <span>a patent medicine for headaches.</span>
+                            </div>
+                        </div>
+                        <button onclick="checkGaChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 6: // Nevada: Reported Speech
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 7: Nevada Vegas Tunnels Reported Speech</span>
+                        <h4 class="text-sm font-bold text-slate-900">He said: "I live underground in the Las Vegas tunnels."</h4>
+                        <p class="text-xs text-slate-500">Choose the correct reported form:</p>
+                        
+                        <select id="nv-q1" class="w-full text-xs p-2 border border-slate-200 rounded-lg bg-white">
+                            <option value="">Choose sentence...</option>
+                            <option value="option1">He said that he lives underground in the tunnels.</option>
+                            <option value="correct">He said that he lived underground in the Las Vegas tunnels.</option>
+                        </select>
+                        <button onclick="checkNvChallenge()" class="mt-2 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 7: // California: Third Conditional
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 8: California Third Conditional</span>
+                        <h4 class="text-sm font-bold text-slate-900">Solve the climate feedback structures using Third Conditional values:</h4>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>If we had recycling programs earlier, our oceans</span>
+                                <select id="ca-q1" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="wouldnt_have_sunk">wouldn't have sunk</option>
+                                    <option value="wouldnt_have_been">wouldn't have been (Correct)</option>
+                                </select>
+                                <span>so heavily polluted with upcycled plastics.</span>
+                            </div>
+                        </div>
+                        <button onclick="checkCaChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+
+            case 8: // Washington D.C.: Connectives
+                content = `
+                    <div class="space-y-3">
+                        <span class="text-[10px] font-bold text-indigo-600 tracking-wider uppercase">Parada 9: Washington Beltway Tips</span>
+                        <h4 class="text-sm font-bold text-slate-900">Select the best tips connectors for our farewell letter:</h4>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span>Make sure you complete Moodle exercises.</span>
+                                <select id="dc-q1" class="bg-white border border-slate-200 rounded p-1">
+                                    <option value="">Choose...</option>
+                                    <option value="furthermore">Furthermore (Addition)</option>
+                                    <option value="however">However (Contrast)</option>
+                                </select>
+                                <span>read the MLK reader to improve your civil rights vocab.</span>
+                            </div>
+                        </div>
+                        <button onclick="checkDcChallenge()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg transition shadow-sm">Check Answers</button>
+                    </div>
+                `;
+                break;
+        }
+
+        box.innerHTML = content;
+        lucide.createIcons();
+    }
+
+    // Mini-game check logics
+    function checkMasChallenge() {
+        const q1 = document.getElementById("mas-q1").value;
+        const q2 = document.getElementById("mas-q2").value;
+        const q3 = document.getElementById("mas-q3").value;
+
+        if (q1 === "wanted" && q2 === "watched" && q3 === "scared") {
+            alert("Correct! You have successfully mastered Massachusetts spooky verb sounds /ɪd/, /t/ and /d/.");
+            grantStamp(0);
+        } else {
+            alert("Oops! Double-check your -ed pronunciation categories and try again.");
+        }
+    }
+
+    function checkNyChallenge() {
+        const q1 = document.getElementById("ny-q1").value;
+        const q2 = document.getElementById("ny-q2").value;
+
+        if (q1 === "arrived" && q2 === "have_celebrated") {
+            alert("Perfect! You correctly used Past Simple (specific 1620 date) and Present Perfect (unfinished duration).");
+            grantStamp(1);
+        } else {
+            alert("Keep thinking! Remember that completed past timelines use Past Simple.");
+        }
+    }
+
+    function checkTxChallenge() {
+        const q1 = document.getElementById("tx-q1").value;
+        const q2 = document.getElementById("tx-q2").value;
+
+        if (q1 === "although" && q2 === "in_order_to") {
+            alert("Correct! 'Although' is a contrast connector, and 'in order to' represents purpose.");
+            grantStamp(2);
+        } else {
+            alert("Mismatch! Check the meanings of although and in order to.");
+        }
+    }
+
+    function checkUtChallenge() {
+        const val = document.getElementById("ut-q1").value.trim().toLowerCase();
+        if (val === "was founded") {
+            alert("Correct! Robert Redford founded Sundance -> Sundance WAS FOUNDED by Robert Redford.");
+            grantStamp(3);
+        } else {
+            alert("Not quite! We need past simple passive: was/were + past participle.");
+        }
+    }
+
+    function checkLaChallenge() {
+        const q1 = document.getElementById("la-q1").value;
+        const q2 = document.getElementById("la-q2").value;
+
+        if (q1 === "must_not" && q2 === "should") {
+            alert("Excellent! Prohibition (must not) and advice (should) are essential B1 values.");
+            grantStamp(4);
+        } else {
+            alert("Manners check! Try another modal verbs combination.");
+        }
+    }
+
+    function checkGaChallenge() {
+        const q1 = document.getElementById("ga-q1").value;
+        if (q1 === "to_serve_as") {
+            alert("Spot on! 'To serve as' is an excellent opinion mediation structure to explain function.");
+            grantStamp(5);
+        } else {
+            alert("Check again!");
+        }
+    }
+
+    function checkNvChallenge() {
+        const q1 = document.getElementById("nv-q1").value;
+        if (q1 === "correct") {
+            alert("Perfect! 'I live' (present simple) backs up to 'he lived' (past simple) in reported speech.");
+            grantStamp(6);
+        } else {
+            alert("Almost! Check your backshifting rules for present to past.");
+        }
+    }
+
+    function checkCaChallenge() {
+        const q1 = document.getElementById("ca-q1").value;
+        if (q1 === "wouldnt_have_been") {
+            alert("Fabulous! 'would not have been' matches the third conditional template (If + had + pp, would have + pp).");
+            grantStamp(7);
+        } else {
+            alert("Check third conditional template options.");
+        }
+    }
+
+    function checkDcChallenge() {
+        const q1 = document.getElementById("dc-q1").value;
+        if (q1 === "furthermore") {
+            alert("Bravo! 'Furthermore' is an excellent formal addition connector for B1 essays.");
+            grantStamp(8);
+        } else {
+            alert("Try another linker option.");
+        }
+    }
+
+    // Grant Passport Stamp
+    function grantStamp(stopIndex) {
+        if (!currentState.unlockedStamps.includes(stopIndex)) {
+            currentState.unlockedStamps.push(stopIndex);
+            localStorage.setItem("b1_trip_stamps", JSON.stringify(currentState.unlockedStamps));
+            updateOverallProgress();
+            selectStop(stopIndex);
+            alert(`🎉 Congratulations! You have unlocked the passport stamp for: ${STOPS_DATA[stopIndex].title}!`);
+        }
+    }
+
+    // Update global progress dashboard metrics
+    function updateOverallProgress() {
+        const completedStampsCount = currentState.unlockedStamps.length;
+        const percent = Math.round((completedStampsCount / 9) * 100);
+
+        // Update progress bar
+        const fill = document.getElementById("progressBarFill");
+        const label = document.getElementById("progressBarLabel");
+        
+        if (fill && label) {
+            fill.style.width = `${percent}%`;
+            label.innerText = `${percent}% Completed (${completedStampsCount}/9 Stamps unlocked)`;
+        }
+
+        // Render stamps boxes
+        const container = document.getElementById("passportStampsContainer");
+        if (container) {
+            container.innerHTML = "";
+            for (let i = 0; i < 9; i++) {
+                const isUnlocked = currentState.unlockedStamps.includes(i);
+                const stampData = STOPS_DATA[i];
+                
+                const stampBadge = document.createElement("div");
+                stampBadge.className = `p-2 rounded-xl text-center flex flex-col items-center justify-center border text-[10px] font-bold tracking-wide w-24 ${isUnlocked ? 'bg-amber-100 border-amber-300 text-amber-950 shadow-sm animate-pulse' : 'bg-slate-100/60 border-slate-200 text-slate-400 opacity-60'}`;
+                
+                stampBadge.innerHTML = `
+                    <span class="text-xs">${isUnlocked ? stampData.stamps.split(' ')[0] : '🔒'}</span>
+                    <span class="text-[8px] truncate max-w-[80px]">${stampData.title}</span>
+                `;
+                container.appendChild(stampBadge);
+
+                // Update route sidebar status label
+                const indicator = document.getElementById(`stampIndicator-${i}`);
+                if (indicator) {
+                    if (isUnlocked) {
+                        indicator.innerText = "COMPLETED";
+                        indicator.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono font-bold";
+                    } else {
+                        indicator.innerText = "LOCKED";
+                        indicator.className = "text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 font-mono font-bold";
+                    }
+                }
+            }
+        }
+    }
+
+    // Text Length Counters
+    function updateCharCount() {
+        const text = document.getElementById("portfolioTextarea").value;
+        const count = text.length;
+        document.getElementById("charCount").innerText = `${count} characters`;
+    }
+
+    // Save Student Draft
+    function saveProjectDraft() {
+        const text = document.getElementById("portfolioTextarea").value;
+        const index = currentState.activeStopIndex;
+        
+        if (index === 'exams') return;
+
+        currentState.submissions[index] = text;
+        localStorage.setItem("b1_trip_submissions", JSON.stringify(currentState.submissions));
+        alert("Draft saved successfully in your local browser cache.");
+    }
+
+    // Submit Student Draft for Teacher Grading
+    function submitProjectDraft() {
+        saveProjectDraft();
+        alert("Project submitted! Switch to 'Teacher Console' mode in the header to review and grade this submission.");
+        loadTeacherInspection();
+    }
+
+    // Load Draft into Teacher Inspector Pane
+    function loadTeacherInspection() {
+        const inspectBox = document.getElementById("teacherDraftInspectBox");
+        if (!inspectBox) return;
+
+        const index = currentState.activeStopIndex;
+        if (index === 'exams') {
+            inspectBox.innerText = "No draft needed for evaluation milestones stop.";
+            return;
+        }
+
+        const data = STOPS_DATA[index];
+        const text = currentState.submissions[index] || "";
+
+        if (text.trim() === "") {
+            inspectBox.innerText = `No draft has been written yet for ${data.title} unit.`;
+        } else {
+            inspectBox.innerHTML = `
+                <strong class="text-white">Reviewing draft for ${data.title}:</strong>
+                <p class="mt-2 p-2 bg-slate-900 border border-slate-800 rounded font-mono text-amber-300 text-[11px] whitespace-pre-wrap">${text}</p>
+            `;
+        }
+    }
+
+    // Teacher grades submission
+    function gradeSubmission(action) {
+        const index = currentState.activeStopIndex;
+        if (index === 'exams') return;
+
+        const data = STOPS_DATA[index];
+
+        if (action === 'pass') {
+            grantStamp(index);
+            alert(`Approved! Stamp granted for ${data.title}. Progress updated.`);
+        } else {
+            alert(`Revision feedback logged for ${data.title}.`);
+        }
+    }
+
+    // Reset progress
+    function resetAllData() {
+        if (confirm("Are you sure you want to delete all stamps, submissions, and progress?")) {
+            localStorage.clear();
+            currentState.unlockedStamps = [];
+            currentState.submissions = {};
+            currentState.dynamicResources = [];
+            currentState.journalProgress = {};
+            initApp();
+        }
+    }
+
+    // Text to Speech Voice Integration for B1 Pronunciation guide
+    function speakText(msg) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(msg);
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Text-to-speech is not supported in this browser.");
+        }
+    }
+
+    // Code Syncing Modals Controls
+    function openSyncModal() {
+        document.getElementById("syncModal").classList.remove("hidden");
+    }
+
+    function closeSyncModal() {
+        document.getElementById("syncModal").classList.add("hidden");
+    }
+
+    // Add Resource dynamically as teacher
+    function addNewDynamicResource() {
+        const stopIndex = document.getElementById("teacherNewResourceState").value;
+        const title = document.getElementById("teacherNewResourceName").value;
+        const url = document.getElementById("teacherNewResourceUrl").value;
+
+        if (title.trim() === "" || url.trim() === "") {
+            alert("Resource title and URL cannot be empty.");
+            return;
+        }
+
+        const newRes = { stopIndex, title, url };
+        currentState.dynamicResources.push(newRes);
+        localStorage.setItem("b1_trip_resources", JSON.stringify(currentState.dynamicResources));
+
+        // Generate Code String
+        const serialized = btoa(JSON.stringify(currentState.dynamicResources));
+        document.getElementById("generatedCodeArea").value = serialized;
+        document.getElementById("generatedCodesBox").classList.remove("hidden");
+        
+        selectStop(currentState.activeStopIndex);
+        lucide.createIcons();
+        alert("Resource added and synchronization code generated!");
+    }
+
+    function copyGeneratedCode() {
+        const copyText = document.getElementById("generatedCodeArea");
+        copyText.select();
+        navigator.clipboard.writeText(copyText.value);
+        alert("Sync Code copied to clipboard!");
+    }
+
+    // Apply Code String as student
+    function applySyncCode() {
+        const input = document.getElementById("syncCodeInput").value.trim();
+        if (input === "") {
+            alert("Please paste a valid code.");
+            return;
+        }
+
+        try {
+            const parsed = JSON.parse(atob(input));
+            if (Array.isArray(parsed)) {
+                currentState.dynamicResources = parsed;
+                localStorage.setItem("b1_trip_resources", JSON.stringify(currentState.dynamicResources));
+                alert("Course resources synced successfully!");
+                closeSyncModal();
+                selectStop(currentState.activeStopIndex);
+            } else {
+                alert("Invalid configuration code structure.");
+            }
+        } catch (e) {
+            alert("Error parsing code. Make sure it was copied correctly.");
+        }
+    }
+
+    // Run Initialization
+    window.onload = initApp;
+</script>
+</body>
+</html>
